@@ -6,7 +6,7 @@
   "versions_supported": {
     "dev": {
       "pages": "ftc-lessons-java/ver/dev/",
-      "built_from_commit": "4405832bf95b7eaa9e4166952e87e3ae4141f601",
+      "built_from_commit": "1f2b28b961181f7d251456aed8abd6fc1f66bbec",
       "media_used": [
         "fig-advantagescope-sim_681635010d9e.png",
         "fig-control-loops_23f8ab68c3c1.png",
