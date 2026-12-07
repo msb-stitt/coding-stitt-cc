@@ -1,0 +1,9 @@
+/node_modules/
+/.npm-cache/
+/.state/
+/.wrangler/
+/site/
+/stage/
+.venv/
+__pycache__/
+.ninja_log

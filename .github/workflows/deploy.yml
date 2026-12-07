@@ -1,0 +1,54 @@
+# Status: controlling. Deploys coding.stitt.cc: the head of the branch site, combined by
+# codingsite.combine with what main shares, to the Pages project coding-stitt-cc.
+#
+# The branch site calls it from its own .github/workflows/deploy.yml on each push, since GitHub
+# runs a push's workflow from the pushed commit. It deploys site's head, not the pushed commit,
+# and one run at a time, so a later push's run never deploys an older site.
+#
+# The repository variable PAGES_BRANCH names the Pages branch: `main` is production, at
+# coding.stitt.cc; anything else, or none, is a preview at its own pages.dev address.
+name: deploy
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: coding-stitt-cc-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: What main shares
+        uses: actions/checkout@v4
+        with:
+          repository: msb-stitt/coding-stitt-cc
+          ref: main
+          path: tools
+      - name: The head of site
+        uses: actions/checkout@v4
+        with:
+          repository: msb-stitt/coding-stitt-cc
+          ref: site
+          path: tools/site
+      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - name: The site combined
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          uv run python -m codingsite.combine --site site --out stage
+      - name: Deployed
+        working-directory: tools
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BRANCH: ${{ vars.PAGES_BRANCH || 'preview' }}
+        run: |
+          ./wrangler.sh pages deploy --branch "$BRANCH" \
+            --commit-hash "$(git -C site rev-parse HEAD)" --commit-dirty=true
